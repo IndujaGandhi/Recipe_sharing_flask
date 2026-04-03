@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="form-page-wrapper mx-auto">
+
+    <div class="form-page-header mb-4">
+      <h2 class="form-page-title">{{ title }}</h2>
+      <p class="form-page-sub">Update your recipe details below.</p>
+    </div>
+
+    <!-- Current image preview -->
+    {% if recipe.image_filename and recipe.image_filename != 'default_recipe.jpg' %}
+    <div class="mb-4">
+      <p class="rc-label mb-1">Current Image</p>
+      <img src="{{ url_for('static', filename='uploads/images/' ~ recipe.image_filename) }}"
+           class="img-thumbnail" style="max-height:160px;" alt="Current recipe image"/>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          {{ form.title.label(class='rc-label') }}
+          {{ form.title(class='rc-input' + (' is-invalid' if form.title.errors else '')) }}
+          {% for e in form.title.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          {{ form.category.label(class='rc-label') }}
+          {{ form.category(class='rc-input' + (' is-invalid' if form.category.errors else '')) }}
+          {% for e in form.category.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        {{ form.description.label(class='rc-label') }}
+        {{ form.description(class='rc-input rc-textarea' + (' is-invalid' if form.description.errors else ''), rows=3) }}
+        {% for e in form.description.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-4">
+          {{ form.prep_time.label(class='rc-label') }}
+          {{ form.prep_time(class='rc-input') }}
+        </div>
+        <div class="col-4">
+          {{ form.cook_time.label(class='rc-label') }}
+          {{ form.cook_time(class='rc-input') }}
+        </div>
+        <div class="col-4">
+          {{ form.servings.label(class='rc-label') }}
+          {{ form.servings(class='rc-input') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        {{ form.ingredients.label(class='rc-label') }}
+        <small class="text-muted d-block mb-1">One ingredient per line</small>
+        {{ form.ingredients(class='rc-input rc-textarea' + (' is-invalid' if form.ingredients.errors else ''), rows=7) }}
+        {% for e in form.ingredients.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.steps.label(class='rc-label') }}
+        {{ form.steps(class='rc-input rc-textarea' + (' is-invalid' if form.steps.errors else ''), rows=8) }}
+        {% for e in form.steps.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-4">
+        {{ form.image.label(class='rc-label') }}
+        <small class="text-muted d-block mb-1">Leave blank to keep the current image.</small>
+        <div class="upload-area">
+          <i class="bi bi-cloud-arrow-up upload-area-icon"></i>
+          <p class="upload-area-text mb-0">Click to upload a new image</p>
+          {{ form.image(class='upload-input', id='imageInput', accept='.jpg,.jpeg,.png,.gif,.webp') }}
+        </div>
+        <div id="imagePreview" class="mt-2" style="display:none;">
+          <img id="previewImg" class="img-thumbnail" style="max-height:140px;" alt="New preview"/>
+        </div>
+        {% for e in form.image.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn rc-btn-primary px-5 py-2">
+          <i class="bi bi-check2-circle me-2"></i>Save Changes
+        </button>
+        <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="btn rc-btn-outline px-4 py-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('imageInput');
+const preview = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+input.addEventListener('change', function() {
+  if (this.files && this.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { previewImg.src = e.target.result; preview.style.display = 'block'; };
+    reader.readAsDataURL(this.files[0]);
+  }
+});
+</script>
+{% endblock %}

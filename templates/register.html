@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card mx-auto">
+      <div class="auth-header text-center">
+        <div class="auth-icon">👨‍🍳</div>
+        <h2 class="auth-title">Join RecipeCraft</h2>
+        <p class="auth-sub">Create an account to share your recipes with the world.</p>
+      </div>
+      <div class="auth-body">
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.username.label(class='rc-label') }}
+            {{ form.username(class='rc-input' + (' is-invalid' if form.username.errors else ''), placeholder='e.g. chef_marco') }}
+            {% for e in form.username.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.email.label(class='rc-label') }}
+            {{ form.email(class='rc-input' + (' is-invalid' if form.email.errors else ''), placeholder='you@example.com') }}
+            {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.password.label(class='rc-label') }}
+            {{ form.password(class='rc-input' + (' is-invalid' if form.password.errors else ''), placeholder='Minimum 6 characters') }}
+            {% for e in form.password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            {{ form.confirm_password.label(class='rc-label') }}
+            {{ form.confirm_password(class='rc-input' + (' is-invalid' if form.confirm_password.errors else ''), placeholder='Repeat your password') }}
+            {% for e in form.confirm_password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <button type="submit" class="btn rc-btn-primary w-100 py-2">Create Account</button>
+        </form>
+      </div>
+      <div class="auth-footer text-center">
+        Already have an account? <a href="{{ url_for('login') }}" class="rc-link">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

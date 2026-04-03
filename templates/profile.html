@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Profile Header -->
+  <div class="profile-header mb-5">
+    <div class="profile-avatar">{{ current_user.username[0].upper() }}</div>
+    <div class="profile-info">
+      <h2 class="profile-name">{{ current_user.username }}</h2>
+      <p class="profile-email"><i class="bi bi-envelope me-1"></i>{{ current_user.email }}</p>
+      <p class="profile-since text-muted"><i class="bi bi-calendar3 me-1"></i>Member since {{ current_user.created_at.strftime('%B %Y') }}</p>
+    </div>
+    <div class="profile-actions ms-auto">
+      <a href="{{ url_for('add_recipe') }}" class="btn rc-btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>New Recipe
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="profile-stats mb-5">
+    <div class="stat-pill">
+      <span class="stat-pill-num">{{ recipes|length }}</span>
+      <span class="stat-pill-label">Recipes Shared</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-num">{{ recipes|selectattr('category','equalto','Breakfast')|list|length }}</span>
+      <span class="stat-pill-label">Breakfasts</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-num">{{ recipes|selectattr('category','equalto','Dinner')|list|length }}</span>
+      <span class="stat-pill-label">Dinners</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-num">{{ recipes|selectattr('category','equalto','Desserts')|list|length }}</span>
+      <span class="stat-pill-label">Desserts</span>
+    </div>
+  </div>
+
+  <!-- Recipes Section -->
+  <div class="section-header mb-4">
+    <h3 class="section-title">My Recipes</h3>
+  </div>
+
+  {% if recipes %}
+  <div class="row g-4">
+    {% for recipe in recipes %}
+    <div class="col-sm-6 col-lg-4">
+      <div class="rc-card">
+        <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" class="card-img-link">
+          <img src="{{ url_for('static', filename='uploads/images/' ~ recipe.image_filename) }}"
+               onerror="this.src='https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&q=80'"
+               class="rc-card-img" alt="{{ recipe.title }}"/>
+          <span class="card-cat-badge badge-{{ recipe.category }}">{{ recipe.category }}</span>
+        </a>
+        <div class="rc-card-body">
+          <h3 class="rc-card-title">
+            <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+          </h3>
+          <p class="rc-card-desc">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}…{% endif %}</p>
+          <div class="profile-card-actions mt-3">
+            <a href="{{ url_for('edit_recipe', recipe_id=recipe.id) }}" class="btn rc-btn-outline btn-sm">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <form method="POST" action="{{ url_for('delete_recipe', recipe_id=recipe.id) }}" class="d-inline"
+                  onsubmit="return confirm('Delete {{ recipe.title }}?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <button type="submit" class="btn rc-btn-danger btn-sm">
+                <i class="bi bi-trash me-1"></i>Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state text-center py-5">
+    <div class="empty-icon">🍽️</div>
+    <h4>No recipes yet</h4>
+    <p class="text-muted">You haven't shared any recipes yet. Be the first!</p>
+    <a href="{{ url_for('add_recipe') }}" class="btn rc-btn-primary mt-2">Add Your First Recipe</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

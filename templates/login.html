@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card mx-auto">
+      <div class="auth-header text-center">
+        <div class="auth-icon">🔑</div>
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-sub">Sign in to manage and share your recipes.</p>
+      </div>
+      <div class="auth-body">
+        <form method="POST" action="{{ url_for('login') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.email.label(class='rc-label') }}
+            {{ form.email(class='rc-input' + (' is-invalid' if form.email.errors else ''), placeholder='your@email.com') }}
+            {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            {{ form.password.label(class='rc-label') }}
+            {{ form.password(class='rc-input' + (' is-invalid' if form.password.errors else ''), placeholder='Your password') }}
+            {% for e in form.password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+
+          <button type="submit" class="btn rc-btn-primary w-100 py-2">Sign In</button>
+        </form>
+
+        <div class="demo-hint mt-3 p-3 rounded">
+          <small><strong>🧪 Demo:</strong> <code>demo@recipes.com</code> / <code>demo1234</code></small>
+        </div>
+      </div>
+      <div class="auth-footer text-center">
+        Don't have an account? <a href="{{ url_for('register') }}" class="rc-link">Register free</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
